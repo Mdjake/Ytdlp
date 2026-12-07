@@ -350,7 +350,8 @@ def add_streams_to_videos(videos):
         stream = stream_results.get(video_id)
         if stream:
             video["direct_stream"] = {
-                "url": _shorten(stream.get("url")),
+                "url": stream.get("url"),                   # full stream URL (no proxy)
+                "short_url": _shorten(stream.get("url")),   # shortened/proxied URL
                 "quality": stream.get("quality"),
                 "height": stream.get("height"),
                 "ext": stream.get("ext"),
@@ -371,9 +372,9 @@ def add_streams_to_videos(videos):
 def index():
     return jsonify({
         "name": "YouTube Complete API with Streams",
-        "version": "4.1",
+        "version": "4.2",
         "credit": "@ab_devs",
-        "description": "Complete YouTube Data API + Direct Stream URLs (shortened)",
+        "description": "Complete YouTube Data API + Direct Stream URLs (full + shortened)",
         "endpoints": {
             "/yt": {
                 "method": "GET",
@@ -462,7 +463,8 @@ def yt_api():
 
     if stream:
         response["direct_stream"] = {
-            "url": _shorten(stream.get("url")),
+            "url": stream.get("url"),                   # full stream URL (no proxy)
+            "short_url": _shorten(stream.get("url")),   # shortened/proxied URL
             "quality": stream.get("quality"),
             "height": stream.get("height"),
             "ext": stream.get("ext"),
@@ -590,7 +592,8 @@ def batch():
         }
         if stream:
             video_data["direct_stream"] = {
-                "url": _shorten(stream.get("url")),
+                "url": stream.get("url"),                   # full stream URL (no proxy)
+                "short_url": _shorten(stream.get("url")),   # shortened/proxied URL
                 "quality": stream.get("quality"),
                 "height": stream.get("height"),
                 "ext": stream.get("ext"),
@@ -609,10 +612,10 @@ def batch():
 def health():
     return jsonify({
         "status": "healthy",
-        "version": "4.1",
+        "version": "4.2",
         "features": [
             "Direct streams in ALL responses",
-            "Shortened stream URLs",
+            "Full stream URL + shortened stream URL",
             "Parallel processing",
             "Multiple fallback APIs",
             "All YouTube Data API endpoints"
@@ -621,10 +624,10 @@ def health():
 
 if __name__ == "__main__":
     print("\n" + "=" * 80)
-    print("🎯 YouTube Complete API v4.1 — SHORTENED STREAMS")
+    print("🎯 YouTube Complete API v4.2 — FULL + SHORTENED STREAMS")
     print("=" * 80)
-    print("   • direct_stream.url is auto-shortened to /s/<code>")
-    print("   • No extra fields added to responses")
-    print("   • Set PUBLIC_BASE_URL env var for absolute short links")
+    print("   • direct_stream.url       = full stream URL (no proxy)")
+    print("   • direct_stream.short_url = shortened /s/<code> link")
+    print("   • All other response fields unchanged")
     print("\n" + "=" * 80 + "\n")
     app.run(host="0.0.0.0", port=5000, debug=True)
